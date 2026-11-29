@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>關西雙人行：用餐提案圖鑑（2026.12.08–12.13）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --g-main: #F7F5F0;
+      --g-alt: #EFECE5;
+      --g-card: #FCFAF6;
+      --ink: #1C1B19;
+      --muted: #5C5852;
+      --line: rgba(28, 27, 25, 0.14);
+      --action: #9E3B24;
+      --action-ink: #FFFFFF;
+      --selected-bg: #F5EAE6;
+      --font-serif: 'Noto Serif TC', Georgia, serif;
+      --font-sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--g-main);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    header.top {
+      border-bottom: 1px solid var(--line);
+      padding: 48px 0 36px;
+      background: var(--g-main);
+    }
+    .kicker {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--action);
+      letter-spacing: 0.06em;
+      margin: 0 0 12px;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(26px, 3.2vw, 38px);
+      font-weight: 600;
+      line-height: 1.3;
+      margin: 0 0 16px;
+      letter-spacing: -0.01em;
+    }
+    .lead {
+      color: var(--muted);
+      max-width: 68ch;
+      margin: 0;
+      font-size: 16px;
+    }
+    .confirmed-band {
+      background: var(--g-alt);
+      border-bottom: 1px solid var(--line);
+      padding: 36px 0;
+    }
+    .band-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .confirmed-card {
+      background: var(--g-card);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 200px 1fr;
+    }
+    .confirmed-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .confirmed-body {
+      padding: 16px 20px;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--g-main);
+    }
+    .tag--accent {
+      border-color: var(--action);
+      color: var(--action);
+      background: transparent;
+    }
+    .confirmed-body h3 {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      margin: 0 0 6px;
+    }
+    .confirmed-body p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    main {
+      padding: 24px 0 120px;
+    }
+    section.slot {
+      padding: 40px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .slot-head {
+      margin-bottom: 24px;
+    }
+    .slot-meta {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--action);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 6px;
+    }
+    .slot-head h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(21px, 2.2vw, 26px);
+      font-weight: 600;
+      margin: 0 0 8px;
+    }
+    .slot-context {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 72ch;
+    }
+    .pair-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    article.option-card {
+      background: var(--g-card);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.18s ease, transform 0.18s ease, background-color 0.18s ease;
+    }
+    article.option-card:hover {
+      transform: translateY(-2px);
+    }
+    article.option-card.is-selected {
+      border: 2px solid var(--action);
+      background: var(--selected-bg);
+    }
+    .photo-frame {
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background: var(--g-alt);
+      border-bottom: 1px solid var(--line);
+    }
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+    article.option-card:hover .photo-frame img {
+      transform: scale(1.025);
+    }
+    .card-body {
+      padding: 20px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 600;
+      margin: 4px 0 12px;
+      line-height: 1.35;
+    }
+    dl.specs {
+      margin: 0 0 16px;
+      border-top: 1px solid var(--line);
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    dl.specs .spec-row {
+      display: grid;
+      grid-template-columns: 84px 1fr;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--line);
+      gap: 12px;
+    }
+    dl.specs dt {
+      color: var(--muted);
+      font-weight: 500;
+    }
+    dl.specs dd {
+      margin: 0;
+      color: var(--ink);
+    }
+    .desc {
+      margin: 0 0 16px;
+      font-size: 15px;
+      color: var(--ink);
+      flex: 1;
+    }
+    .note-box {
+      font-size: 13px;
+      color: var(--muted);
+      padding: 10px 12px;
+      background: var(--g-main);
+      border-left: 2px solid var(--action);
+      margin-bottom: 16px;
+    }
+    .card-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: auto;
+    }
+    button.pick-btn, a.map-btn {
+      min-height: 44px;
+      padding: 0 18px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 500;
+      border-radius: 2px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    button.pick-btn {
+      flex: 1;
+      border: 1px solid var(--ink);
+      background: transparent;
+      color: var(--ink);
+    }
+    button.pick-btn:hover {
+      background: var(--ink);
+      color: #FFF;
+    }
+    article.option-card.is-selected button.pick-btn {
+      background: var(--action);
+      border-color: var(--action);
+      color: var(--action-ink);
+    }
+    a.map-btn {
+      border: 1px solid var(--line);
+      background: var(--g-main);
+      color: var(--ink);
+    }
+    a.map-btn:hover {
+      border-color: var(--ink);
+    }
+    .custom-row {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .custom-row label {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .custom-row input {
+      flex: 1;
+      min-width: 240px;
+      height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      background: var(--g-card);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      color: var(--ink);
+    }
+    .custom-row input:focus {
+      outline: 2px solid var(--action);
+      border-color: transparent;
+    }
+
+    footer.actionbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--g-card);
+      border-top: 1px solid var(--line);
+      padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+    .bar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .bar-status {
+      font-size: 14px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    button.copy-summary {
+      min-height: 46px;
+      padding: 0 24px;
+      background: var(--action);
+      color: var(--action-ink);
+      border: none;
+      border-radius: 2px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    button.copy-summary:active {
+      transform: translateY(1px);
+    }
+
+    @media (max-width: 820px) {
+      .band-grid, .pair-grid {
+        grid-template-columns: 1fr;
+      }
+      .confirmed-card {
+        grid-template-columns: 1fr;
+      }
+      .confirmed-card img {
+        aspect-ratio: 16 / 9;
+      }
+      .bar-inner {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .bar-status {
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top">
+    <div class="wrap">
+      <p class="kicker">2026.12.08 – 12.13 關西雙人行・餐飲審閱專刊</p>
+      <h1>待定正餐提案圖鑑</h1>
+      <p class="lead">針對行程中尚未敲定的六個正餐時段，每餐提供兩間符合「Tabelog 高分、店內明亮整潔、緊貼當日順路動線」之實名店鋪。您可直接點選下方按鈕挑選偏好，或填入已找好的口袋名單，最後點擊底部按鈕複製結果即可。</p>
+    </div>
+  </header>
+
+  <div class="confirmed-band">
+    <div class="wrap">
+      <p class="kicker" style="margin-bottom:16px;">12.09（週三）環球影城當日已確認之兩餐重點提醒</p>
+      <div class="band-grid">
+        <div class="confirmed-card">
+          <img src="assets/dining/d2_lunch_kinopio.jpg" alt="奇諾比奧咖啡店瑪利歐漢堡" />
+          <div class="confirmed-body">
+            <div class="badge-row">
+              <span class="tag tag--accent">已選定午餐</span>
+              <span>12.09 11:30–12:45</span>
+            </div>
+            <h3>奇諾比奧咖啡店（Kinopio's Cafe）</h3>
+            <p>一進入超級任天堂世界請先開啟手機 GPS 走到店門口（半徑 80m 內）掃描 QR Code 搶中午時段。注意離開瑪利歐園區後無法憑餐廳預約二次入場，請先玩完設施並吃完午餐再出區。</p>
+          </div>
+        </div>
+        <div class="confirmed-card">
+          <img src="assets/dining/d2_dinner_narutoya.jpg" alt="やさい串巻き なるとやAo 野菜肉捲盤" />
+          <div class="confirmed-body">
+            <div class="badge-row">
+              <span class="tag tag--accent">已訂位 20:30</span>
+              <span>Tabelog 3.5+ 人気姊妹店</span>
+            </div>
+            <h3>やさい串巻き なるとやAo（難波道具屋筋横丁）</h3>
+            <p>配合 20:30 訂位，園區可待到 19:35–19:45 再走出大門；由西九條站轉乘阪神難波線直達大阪難波站，約 20:15 即可抵達。店員會端出整桶新鮮野菜肉捲實物供桌邊挑選，避開萬能蔥捲即可。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="wrap" id="slots-container"></main>
+
+  <footer class="actionbar">
+    <div class="wrap bar-inner">
+      <div class="bar-status" id="selection-status">目前尚未勾選偏好（可直接點選各餐卡片或輸入自訂餐廳）</div>
+      <button type="button" class="copy-summary" id="copy-btn">複製已選餐廳清單</button>
+    </div>
+  </footer>
+
+  <script>
+    const SLOTS = [
+      {
+        id: 'd1_dinner',
+        meta: '待定餐期 01 ｜ 12.08（週二）晚餐 19:00',
+        title: '東三國住宿步行圈（首日晚餐）',
+        context: '當日凌晨 04:00 起床搭機並走完神戶行程，18:49 抵新大阪後先搭計程車 5 分鐘回住宿放妥大行李，下樓走路 2–3 分鐘即可優雅吃正餐。',
+        options: [
+          {
+            code: 'A',
+            label: '主選和食',
+            name: '日本酒とワイン 割烹 八彩 新大阪店',
+            tabelog: 'Tabelog 3.62',
+            budget: '¥6,000–¥8,000 / 人',
+            access: '東三國站步行 2 分鐘（距住宿步行約 3 分鐘）',
+            hours: '週二正常營業（17:30–23:00，週三休）',
+            img: 'assets/dining/d1_dinner_a.jpg',
+            alt: '割烹 八彩 新大阪店 檜木板前空間',
+            desc: '柔和燈光搭配極淨檜木吧台與桌席之現代和風割烹，無傳統居酒屋油煙與吵雜感。提供四季旬魚生魚片造里、高湯土瓶蒸與烤魚，清爽暖胃。',
+            note: '免蔥提醒：湯品或生魚片偶有芽蔥點綴，入座告知「ネギ抜き」師傅即可完全客製。',
+            map: 'https://www.google.com/maps/search/?api=1&query=割烹+八彩+新大阪店'
+          },
+          {
+            code: 'B',
+            label: '備選義式',
+            name: 'SPICY CLUB（スパイシークラブ）',
+            tabelog: 'Tabelog 3.68',
+            budget: '¥4,500–¥6,000 / 人',
+            access: '東三國站步行 2–3 分鐘（距住宿步行約 4 分鐘）',
+            hours: '週二正常營業（18:00–24:00，週一休）',
+            img: 'assets/dining/d1_dinner_b.jpg',
+            alt: 'SPICY CLUB 手工生義大利麵',
+            desc: '東三國評價極高的現代歐風餐酒館，桌面與洗手間皆極為整潔有質感。主打彈牙手工生義大利麵（生パスタ）與炭烤肉料理。',
+            note: '免蔥提醒：西式生義大利麵與排餐為主，幾乎無蔥與香菜問題。',
+            map: 'https://www.google.com/maps/search/?api=1&query=SPICY+CLUB+東三国'
+          }
+        ]
+      },
+      {
+        id: 'd3_lunch',
+        meta: '待定餐期 02 ｜ 12.10（週四）午餐 12:15',
+        title: '梅田車站直結大樓（逛完自嘲熊後）',
+        context: '上午於 JR 大阪站直結 LUCUA SOUTH 11 樓逛完 Nagano Market 後，走室內連通道至隔壁 Grand Front 大阪南館高樓層用餐，百貨級洗手間最安心。',
+        options: [
+          {
+            code: 'A',
+            label: '主選鮮魚和食',
+            name: '魚匠 銀平 グランフロント大阪店',
+            tabelog: 'Tabelog 3.79',
+            budget: '午間 ¥2,800–¥4,500 / 人',
+            access: 'Grand Front 大阪 南館 8 樓（JR 大阪站直結）',
+            hours: '11:00–15:00 / 17:00–23:00',
+            img: 'assets/dining/d3_lunch_a.jpg',
+            alt: '魚匠 銀平 土鍋鯛魚飯與冰缽生魚片',
+            desc: '梅田和食最高分名店之一，空間寬敞靜謐。名物「土鍋鯛めし（整尾真鯛與越光米現炊土鍋飯）」搭配厚切冰缽生魚片與天婦羅，午間套餐性價比極高。',
+            note: '免蔥提醒：土鍋鯛魚飯僅以昆布高湯與真鯛炊煮，純粹甘甜無青蔥，吃不完還可請店員捏成飯糰外帶。',
+            map: 'https://www.google.com/maps/search/?api=1&query=魚匠+銀平+グランフロント大阪店'
+          },
+          {
+            code: 'B',
+            label: '備選高空洋食',
+            name: 'THE COSMOPOLITAN GRILL BAR TERRACE',
+            tabelog: 'Tabelog 3.59',
+            budget: '午間 ¥3,200–¥5,000 / 人',
+            access: 'Grand Front 大阪 南館 9 樓（與銀平同棟）',
+            hours: '11:00–15:30 / 17:30–23:00',
+            img: 'assets/dining/d3_lunch_b.jpg',
+            alt: 'THE COSMOPOLITAN 挑高落地窗餐室',
+            desc: '挑高兩層樓全幅落地窗的紐約現代風格餐廳，白晝採光通透、桌距極寬敞。提供季節前菜、炭火直烤熟成牛排或鮮魚午間套餐。',
+            note: '免蔥提醒：純歐美西餐擺盤，無青蔥與香菜困擾，可事前網路訂位。',
+            map: 'https://www.google.com/maps/search/?api=1&query=THE+COSMOPOLITAN+グランフロント大阪'
+          }
+        ]
+      },
+      {
+        id: 'd3_dinner',
+        meta: '待定餐期 03 ｜ 12.10（週四）晚餐 18:00',
+        title: '心齋橋・法善寺（銜接 20:00 道頓堀遊船）',
+        context: '下午逛完心齋橋百貨與選物店後，18:00 入座享用精緻正餐，餐後散步 4–7 分鐘即達日本橋 Wonder Cruise 遊船碼頭。',
+        options: [
+          {
+            code: 'A',
+            label: '主選全包廂燒肉',
+            name: '焼肉 㐂舌（きたん） 法善寺',
+            tabelog: 'Tabelog 3.62',
+            budget: '¥9,000–¥13,000 / 人',
+            access: '法善寺横丁旁（步行至 Wonder Cruise 碼頭僅 4 分鐘）',
+            hours: '17:00–23:00（支援網路訂位）',
+            img: 'assets/dining/d3_dinner_a.jpg',
+            alt: '焼肉 㐂舌 法善寺 熟成牛舌與和牛卷',
+            desc: '由 120 年日本料理老舖改建之全包廂（完全個室）和牛燒肉名店。下吸式無煙設備極佳，衣物不沾油煙，招牌為乾式熟成牛舌與黑毛和牛夏多布里昂。',
+            note: '免蔥提醒：避開「塩ネギタン（蔥鹽牛舌）」，改點原味熟成厚切牛舌、和牛燒肉盛合即可。',
+            map: 'https://www.google.com/maps/search/?api=1&query=焼肉+きたん+法善寺'
+          },
+          {
+            code: 'B',
+            label: '備選板前壽司',
+            name: '寿司 はせ川 心斎橋本店',
+            tabelog: 'Tabelog 3.58',
+            budget: '¥12,000–¥18,000 / 人',
+            access: '心齋橋站步行 5 分鐘（步行至遊船碼頭約 7 分鐘）',
+            hours: '17:00–23:00（支援網路訂位）',
+            img: 'assets/dining/d3_dinner_b.jpg',
+            alt: '寿司 はせ川 江戶前握壽司盛合',
+            desc: '京都料亭風格的高雅壽司懷石名店，擁有極為潔淨的大塊檜木板前與獨立包廂，器皿皆為名家手作陶器，結合京料理前菜與天然旬魚握壽司。',
+            note: '免蔥提醒：板前師傅捏製前會逐一確認忌口，可完全避開芽蔥與淺蔥。',
+            map: 'https://www.google.com/maps/search/?api=1&query=寿司+はせ川+心斎橋本店'
+          }
+        ]
+      },
+      {
+        id: 'd4_dinner',
+        meta: '待定餐期 04 ｜ 12.11（週五）晚餐 18:45',
+        title: '嵐山小火車回程壽司二選一（整潔度與排隊評估）',
+        context: '針對原本猶豫的「京都車站金澤壽司 vs 梅田さしす」，考量週五晚間排隊時間與店鋪整潔度提供兩項最優方案：',
+        options: [
+          {
+            code: 'A',
+            label: '主選順路免久候',
+            name: '金澤まいもん寿司 京都駅ポルタ店',
+            tabelog: 'Tabelog 3.45+',
+            budget: '¥3,500–¥5,500 / 人',
+            access: 'JR 京都站地下街 Porta 內（18:36 轉車出站即達）',
+            hours: '11:00–22:00（現場機台抽號碼牌）',
+            img: 'assets/dining/d4_dinner_a.jpg',
+            alt: '金澤まいもん寿司 加賀百萬石握壽司',
+            desc: '京都站 Porta 翻修後非常明亮乾淨。必點北陸直送「炙燒紅喉（のどぐろ）」、「富山白蝦」，吃飽再搭新快速 24 分鐘回新大阪，免餓肚子奔波。',
+            note: '免蔥提醒：平板點餐介面清楚標示配料，軍艦與炙燒品項可輕鬆避開蔥花。',
+            map: 'https://www.google.com/maps/search/?api=1&query=金澤まいもん寿司+京都駅ポルタ店'
+          },
+          {
+            code: 'B',
+            label: '備選新百貨分店',
+            name: 'すし酒場 さしす KITTE大阪店（替代食道街本店）',
+            tabelog: 'Tabelog 3.52',
+            budget: '¥3,000–¥4,500 / 人',
+            access: 'JR 大阪站西口直結 KITTE 大阪 B1F',
+            hours: '11:00–23:00（不可訂位，需現場排隊）',
+            img: 'assets/dining/d4_dinner_b.jpg',
+            alt: 'すし酒場 さしす 鮪魚鐵火捲與海膽牛肉',
+            desc: '原考慮之「新梅田食道街店」位於鐵道下老街，走道極窄且週五常排 1 小時；改去 2024 新開幕的 KITTE 大阪店，商場與洗手間乾淨度大幅升級。',
+            note: '免蔥提醒：招牌「とろ鉄火巻（鮪魚肚捲）」與「うにく（海膽牛肉）」無蔥；避免點含蔥泥的「とろサーモン巻」。',
+            map: 'https://www.google.com/maps/search/?api=1&query=すし酒場+さしす+KITTE大阪店'
+          }
+        ]
+      },
+      {
+        id: 'd5_lunch',
+        meta: '待定餐期 05 ｜ 12.12（週六）午餐 12:00',
+        title: '大阪城・谷町四丁目（搭完御座船往大鳥大社前）',
+        context: '上午搭完大阪城御座船後往南走出護城河用餐，餐後由谷町四丁目搭地鐵 7 分鐘抵天王寺、轉 JR 阪和線 15 分鐘直達大鳥大社。',
+        options: [
+          {
+            code: 'A',
+            label: '主選蕎麥百名店',
+            name: '守破離（しゅはり）谷町四丁目店',
+            tabelog: 'Tabelog 3.70（百名店）',
+            budget: '¥1,800–¥3,000 / 人',
+            access: '谷町四丁目站步行 4 分鐘',
+            hours: '11:30–14:30 / 17:30–21:30（週六營業）',
+            img: 'assets/dining/d5_lunch_a.jpg',
+            alt: '守破離 手打十割蕎麥與天婦羅',
+            desc: '古民家現代改裝之高雅木質空間，極度乾淨沉穩。自家製粉石臼手打十割蕎麥香氣濃郁，搭配現炸大蝦與季節野菜天婦羅清爽無負擔。',
+            note: '免蔥提醒：冷蕎麥之蔥花為獨立小碟盛裝（如照片右上），完全不混入沾汁，可直接給先生享用。',
+            map: 'https://www.google.com/maps/search/?api=1&query=守破離+谷町店'
+          },
+          {
+            code: 'B',
+            label: '備選頂奢設計飯店',
+            name: 'P72 ／ INAKI（大阪城 パティーナ大阪內）',
+            tabelog: '頂奢新開幕飯店餐廳',
+            budget: '¥5,500–¥9,500 / 人',
+            access: '大阪城公園正南側馬場町（谷町四丁目步行 6 分鐘）',
+            hours: '午間時段營業（支援網路事前訂位）',
+            img: 'assets/dining/d5_lunch_b.jpg',
+            alt: 'Patina Osaka 眺望大阪城餐廳空間',
+            desc: '嘉佩樂集團旗下最新頂奢飯店 Patina Osaka，空間設計與洗手間潔淨度為大阪最高水準。1F P72 為花園採光料理，19F INAKI 直面大阪城天守閣全景。',
+            note: '免蔥提醒：五星級飯店餐廳訂位時可直接註記「No green onions / No coriander」，全程專屬客製。',
+            map: 'https://www.google.com/maps/search/?api=1&query=Patina+Osaka'
+          }
+        ]
+      },
+      {
+        id: 'd5_dinner',
+        meta: '待定餐期 06 ｜ 12.12（週六）晚餐 18:15',
+        title: '阿倍野 HARUKAS 同棟直結（旅程最後一晚大餐）',
+        context: '16:15–18:00 於 HARUKAS 300（60 樓）看完夕陽與夜景後，直接搭電梯下樓在同一棟大樓內用餐，免出戶外吹冬夜冷風。',
+        options: [
+          {
+            code: 'A',
+            label: '主選 57 樓高空景觀',
+            name: 'レストラン ZK（大阪萬豪都酒店 57F）',
+            tabelog: 'Tabelog 3.68',
+            budget: '¥13,000–¥20,000 / 人',
+            access: '阿倍野 HARUKAS 同棟 57 樓（電梯直通）',
+            hours: '17:00–22:00（強烈建議網路預約窗邊或吧台）',
+            img: 'assets/dining/d5_dinner_a.jpg',
+            alt: '大阪萬豪都酒店 57 樓 ZK 高空夜景席',
+            desc: '離地 270 公尺全幅玻璃高空餐廳，同層匯集歐陸料理、日本割烹與鐵板燒。萬豪酒店環境極致靜謐整潔，最適合作為關西之旅最後一晚慶祝收尾。',
+            note: '免蔥提醒：飯店訂位系統支援填寫過敏與忌口食材，主廚會提前替換配菜。',
+            map: 'https://www.google.com/maps/search/?api=1&query=大阪マリオット都ホテル+ZK'
+          },
+          {
+            code: 'B',
+            label: '備選同棟佐賀牛燒肉壽喜燒',
+            name: '黒毛和牛焼肉 肉處 きっしゃん あべのハルカス店',
+            tabelog: 'Tabelog 3.53',
+            budget: '¥6,500–¥10,000 / 人',
+            access: '阿倍野 HARUKAS 近鐵本店 12 樓（電梯直達）',
+            hours: '11:00–23:00（支援網路預約）',
+            img: 'assets/dining/d5_dinner_b.jpg',
+            alt: '肉處 きっしゃん A5 佐賀牛燒肉盛合',
+            desc: '精肉老舖直營之 A5 佐賀牛與黑毛和牛專門店，店內乾淨明亮並設半包廂。冬夜推薦點 A5 黑毛和牛壽喜燒或無煙燒肉拼盤，滿足度極高。',
+            note: '免蔥提醒：燒肉無蔥干擾；若點壽喜燒，菜盤長蔥未下鍋前直接夾給先生即可。',
+            map: 'https://www.google.com/maps/search/?api=1&query=肉處+きっしゃん+あべのハルカスダイニング店'
+          }
+        ]
+      }
+    ];
+
+    const state = JSON.parse(localStorage.getItem('osaka_2026_dining_picks') || '{}');
+    const container = document.getElementById('slots-container');
+
+    function render() {
+      container.innerHTML = SLOTS.map(slot => {
+        const picked = state[slot.id]?.pick || '';
+        const custom = state[slot.id]?.custom || '';
+        const cardsHtml = slot.options.map(opt => {
+          const isSelected = picked === opt.code && !custom.trim();
+          return `
+            <article class="option-card ${isSelected ? 'is-selected' : ''}" data-slot="${slot.id}" data-code="${opt.code}">
+              <div class="photo-frame">
+                <img src="${opt.img}" alt="${opt.alt}" loading="lazy" />
+              </div>
+              <div class="card-body">
+                <div class="badge-row">
+                  <span class="tag tag--accent">提案 ${opt.code}・${opt.label}</span>
+                  <span class="tag">${opt.tabelog}</span>
+                </div>
+                <h3 class="card-title">${opt.name}</h3>
+                <dl class="specs">
+                  <div class="spec-row"><dt>預估預算</dt><dd>${opt.budget}</dd></div>
+                  <div class="spec-row"><dt>位置動線</dt><dd>${opt.access}</dd></div>
+                  <div class="spec-row"><dt>營業訂位</dt><dd>${opt.hours}</dd></div>
+                </dl>
+                <p class="desc">${opt.desc}</p>
+                <div class="note-box">${opt.note}</div>
+                <div class="card-actions">
+                  <button type="button" class="pick-btn" onclick="selectOption('${slot.id}', '${opt.code}')">
+                    ${isSelected ? '已選用此提案' : '選用提案 ' + opt.code}
+                  </button>
+                  <a class="map-btn" href="${opt.map}" target="_blank" rel="noopener">查看地圖</a>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        return `
+          <section class="slot" id="${slot.id}">
+            <div class="slot-head">
+              <div class="slot-meta">${slot.meta}</div>
+              <h2>${slot.title}</h2>
+              <p class="slot-context">${slot.context}</p>
+            </div>
+            <div class="pair-grid">${cardsHtml}</div>
+            <div class="custom-row">
+              <label for="custom-${slot.id}">或改填太太找好的口袋名單：</label>
+              <input
+                type="text"
+                id="custom-${slot.id}"
+                placeholder="輸入餐廳名稱（填寫後將優先取代上方提案）"
+                value="${custom.replace(/"/g, '&quot;')}"
+                oninput="updateCustom('${slot.id}', this.value)"
+              />
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      updateStatusBar();
+    }
+
+    window.selectOption = function(slotId, code) {
+      if (!state[slotId]) state[slotId] = {};
+      state[slotId].pick = state[slotId].pick === code ? '' : code;
+      state[slotId].custom = '';
+      localStorage.setItem('osaka_2026_dining_picks', JSON.stringify(state));
+      render();
+    };
+
+    window.updateCustom = function(slotId, val) {
+      if (!state[slotId]) state[slotId] = {};
+      state[slotId].custom = val;
+      localStorage.setItem('osaka_2026_dining_picks', JSON.stringify(state));
+      // update card highlight without losing input focus
+      const sec = document.getElementById(slotId);
+      sec.querySelectorAll('.option-card').forEach(card => {
+        const isSel = !val.trim() && state[slotId].pick === card.dataset.code;
+        card.classList.toggle('is-selected', isSel);
+        const btn = card.querySelector('.pick-btn');
+        btn.textContent = isSel ? '已選用此提案' : '選用提案 ' + card.dataset.code;
+      });
+      updateStatusBar();
+    };
+
+    function updateStatusBar() {
+      let count = 0;
+      SLOTS.forEach(s => {
+        if ((state[s.id]?.custom && state[s.id].custom.trim()) || state[s.id]?.pick) count++;
+      });
+      const el = document.getElementById('selection-status');
+      el.textContent = count === 0
+        ? '目前尚未勾選偏好（已確認：0 / 6 個待定餐期）'
+        : `已完成選擇：${count} / ${SLOTS.length} 個待定餐期`;
+    }
+
+    document.getElementById('copy-btn').addEventListener('click', async () => {
+      const lines = ['我們討論後的餐廳選擇如下：'];
+      SLOTS.forEach(s => {
+        const c = state[s.id]?.custom?.trim();
+        const p = state[s.id]?.pick;
+        if (c) {
+          lines.push(`- ${s.meta.split('｜')[1].trim()}：改吃自訂名單「${c}」`);
+        } else if (p) {
+          const opt = s.options.find(o => o.code === p);
+          lines.push(`- ${s.meta.split('｜')[1].trim()}：選提案 ${p}「${opt.name}」`);
+        } else {
+          lines.push(`- ${s.meta.split('｜')[1].trim()}：暫定照主選提案 A`);
+        }
+      });
+      const text = lines.join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        const btn = document.getElementById('copy-btn');
+        const orig = btn.textContent;
+        btn.textContent = '已複製到剪貼簿，可直接貼回對話框';
+        setTimeout(() => { btn.textContent = orig; }, 2600);
+      } catch (e) {
+        prompt('請複製以下結果貼回對話框：', text);
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

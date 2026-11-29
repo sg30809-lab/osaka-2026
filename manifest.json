@@ -1,0 +1,18 @@
+{
+  "name": "關西雙人行 2026.12.08–12.13",
+  "short_name": "關西手冊",
+  "description": "2026 年 12 月神戶、大阪、京都嵐山六天五夜隨身互動旅遊手冊",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F7F5F0",
+  "theme_color": "#F7F5F0",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

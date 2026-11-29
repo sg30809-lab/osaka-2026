@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F5F0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="關西手冊" />
+  <title>關西冬日手冊｜2026.12.08–12.13 神戶・大阪・京都嵐山</title>
+  <meta name="description" content="2026 年 12 月 8 日至 13 日關西雙人自由行隨身互動手冊，包含每日精確動線、轉乘實景、周遊券核銷與餐飲清單。" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1 class="brand-title">關西冬日手冊</h1>
+      <span class="brand-dates">2026.12.08 – 12.13</span>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <main id="app-root" aria-live="polite"></main>
+  </div>
+
+  <nav class="tabbar" aria-label="主要功能導覽">
+    <div class="tabbar-inner">
+      <button type="button" class="tab-btn is-active" data-tab="itinerary" aria-label="每日行程">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="1"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="5"/><line x1="16" y1="2" x2="16" y2="5"/></svg>
+        <span>行程</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="passes" aria-label="票券與住宿">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4V7z"/><line x1="10" y1="7" x2="10" y2="19" stroke-dasharray="2 3"/></svg>
+        <span>票券</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="dining" aria-label="餐飲管理">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v7a4 4 0 0 0 8 0V3"/><line x1="8" y1="3" x2="8" y2="21"/><path d="M18 3v18"/><path d="M18 3c2 2 2 7 0 9"/></svg>
+        <span>餐飲</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="prep" aria-label="行前準備">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>準備</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="modal" id="lightbox-modal" role="dialog" aria-modal="true" aria-label="實景步驟圖檢視">
+    <div class="modal-top">
+      <span id="lightbox-counter" style="font-size:14px; font-variant-numeric:tabular-nums;">1 / 2</span>
+      <button type="button" class="modal-close" id="lightbox-close">關閉</button>
+    </div>
+    <div class="modal-body">
+      <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+      <p class="lightbox-cap" id="lightbox-cap"></p>
+      <div class="btn-row" id="lightbox-nav">
+        <button type="button" class="modal-close" id="lightbox-prev">上一張</button>
+        <button type="button" class="modal-close" id="lightbox-next">下一張</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="taxi-modal" role="dialog" aria-modal="true" aria-label="計程車司機日文地址卡">
+    <div class="modal-top">
+      <span style="font-size:14px;">請將此畫面直接出示給日本計程車司機</span>
+      <button type="button" class="modal-close" id="taxi-close">關閉</button>
+    </div>
+    <div class="modal-body">
+      <div class="taxi-sheet">
+        <p class="taxi-eyebrow">運転手さんへ（目的地）</p>
+        <h2 class="taxi-title" id="taxi-title"></h2>
+        <p class="taxi-addr" id="taxi-addr"></p>
+        <p class="taxi-note" id="taxi-note"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
