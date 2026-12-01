@@ -296,7 +296,7 @@
       const item = getResolvedItem(rawItem);
       const isOpen = !!state.openItems[item.id];
       const tagsHtml = (item.tags || []).map((t) => {
-        const isAccent = ['已訂位', '已預約', '已購票', '周遊券 1/3', '周遊券 2/3', '周遊券 3/3', '現金', '無現金新制', '關鍵轉乘'].includes(t);
+        const isAccent = ['已訂位', '已預約', '已購票', '快速通關', '關鍵動線', '周遊券 1/3', '周遊券 2/3', '周遊券 3/3', '現金', '無現金新制', '關鍵轉乘'].includes(t);
         return `<span class="tag ${isAccent ? 'tag--accent' : ''}">${esc(t)}</span>`;
       }).join('');
 
@@ -401,7 +401,11 @@
     saveState();
 
     document.querySelectorAll('.day-btn').forEach((b) => {
-      b.classList.toggle('is-active', b.dataset.day === newDayId);
+      const isAct = b.dataset.day === newDayId;
+      b.classList.toggle('is-active', isAct);
+      if (isAct && b.scrollIntoView) {
+        b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
     });
 
     // Keep River Stage mounted so CSS transition smoothly sails the boat & scrolls mountains!
@@ -776,6 +780,42 @@
   document.getElementById('taxi-close').addEventListener('click', () => {
     document.getElementById('taxi-modal').classList.remove('is-open');
   });
+
+  // Mobile swipe left/right to switch days smoothly
+  let swipeStartX = 0;
+  let swipeStartY = 0;
+  let swipeStartTime = 0;
+  let swipeTracking = false;
+
+  const appRootEl = document.getElementById('app-root');
+  appRootEl.addEventListener('touchstart', (e) => {
+    if (state.activeTab !== 'itinerary') return;
+    if (e.touches.length !== 1) return;
+    if (e.target.closest('.day-strip') || e.target.closest('input, textarea')) return;
+    if (document.querySelector('.modal.is-open')) return;
+    swipeStartX = e.touches[0].clientX;
+    swipeStartY = e.touches[0].clientY;
+    swipeStartTime = Date.now();
+    swipeTracking = true;
+  }, { passive: true });
+
+  appRootEl.addEventListener('touchend', (e) => {
+    if (!swipeTracking) return;
+    swipeTracking = false;
+    if (!e.changedTouches || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - swipeStartX;
+    const dy = e.changedTouches[0].clientY - swipeStartY;
+    const dt = Date.now() - swipeStartTime;
+    // Require clear horizontal intent to prevent accidental triggers while scrolling vertically
+    if (dt < 650 && Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+      const curIdx = getDayIndex(state.activeDay);
+      if (dx < 0 && curIdx < DATA.days.length - 1) {
+        switchDay(DATA.days[curIdx + 1].id);
+      } else if (dx > 0 && curIdx > 0) {
+        switchDay(DATA.days[curIdx - 1].id);
+      }
+    }
+  }, { passive: true });
 
   // Register Service Worker when served over http(s)
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
