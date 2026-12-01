@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kansai-guide-2026-v3';
+const CACHE_NAME = 'kansai-guide-2026-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ const CORE_ASSETS = [
   './assets/art/river_scroll.jpg',
   './assets/art/boat.png',
   './assets/art/maple_leaf.png',
+  './assets/art/usj_pixel_map.jpg',
   './assets/portliner_step1.jpg',
   './assets/portliner_step2.jpg'
 ];

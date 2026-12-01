@@ -341,6 +341,279 @@ header.topbar {
   margin: 0;
 }
 
+/* USJ 16-bit Nintendo Style Interactive Route Map */
+.usj-map-card {
+  margin: 20px 0 8px;
+  background: var(--g-card);
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: 4px 4px 0 rgba(28, 27, 25, 0.14);
+}
+
+.usj-map-head {
+  padding: 14px 16px 12px;
+  background: var(--g-alt);
+  border-bottom: 1px solid var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.usj-map-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.usj-map-title {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: 0.02em;
+}
+
+.usj-map-badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--action);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.usj-phase-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.usj-phase-btn {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--g-card);
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.usj-phase-btn.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #FFFFFF;
+}
+
+.usj-map-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #4AA3DF;
+  overflow: hidden;
+  user-select: none;
+}
+
+.usj-map-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  image-rendering: auto;
+}
+
+.usj-path-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.usj-path-base {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 2.2 2.2;
+}
+
+.usj-path-ink {
+  fill: none;
+  stroke: rgba(28, 27, 25, 0.72);
+  stroke-width: 0.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 2.2 2.2;
+}
+
+.usj-path-active-bg {
+  fill: none;
+  stroke: #FFF7D6;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.usj-path-active {
+  fill: none;
+  stroke: #D63022;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 2.6 1.8;
+  animation: routeDash 1.2s linear infinite;
+}
+
+@keyframes routeDash {
+  to { stroke-dashoffset: -8.8; }
+}
+
+.usj-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2.5px solid #FFFFFF;
+  background: #1C1B19;
+  color: #FFFFFF;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.usj-pin::before {
+  content: '';
+  position: absolute;
+  inset: -7px;
+}
+
+.usj-pin.is-dim {
+  opacity: 0.42;
+}
+
+.usj-pin.is-visited {
+  background: #5C5852;
+}
+
+.usj-pin.is-active {
+  background: #C82E1E;
+  border-color: #FFE46B;
+  transform: translate(-50%, -50%) scale(1.22);
+  z-index: 6;
+  box-shadow: 0 0 0 4px rgba(255, 228, 107, 0.45), 0 3px 0 rgba(0, 0, 0, 0.5);
+}
+
+.usj-pin-alt {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 2px;
+  border: 2px solid #FFFFFF;
+  background: #3B526B;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+}
+
+.usj-pin-alt::before {
+  content: '';
+  position: absolute;
+  inset: -9px;
+}
+
+.usj-pin-label {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  background: #1C1B19;
+  color: #FFFDF7;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  padding: 3px 7px;
+  border: 1px solid #FFE46B;
+  border-radius: 2px;
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.usj-stage-panel {
+  padding: 16px;
+  background: var(--g-card);
+  border-top: 1px solid var(--ink);
+}
+
+.usj-stage-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.usj-stage-code {
+  font-weight: 700;
+  color: var(--action);
+}
+
+.usj-stage-name {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 8px;
+  line-height: 1.35;
+}
+
+.usj-stage-action {
+  font-size: 14px;
+  color: var(--ink);
+  margin: 0 0 14px;
+  line-height: 1.6;
+}
+
+.usj-stage-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+}
+
+@media (max-width: 420px) {
+  .usj-stage-controls {
+    grid-template-columns: 1fr 1fr;
+  }
+  .usj-stage-controls .btn-zoom {
+    grid-column: 1 / -1;
+  }
+}
+
 /* Timeline Rows (1px hairline structure, clean editorial photography) */
 .timeline {
   list-style: none;

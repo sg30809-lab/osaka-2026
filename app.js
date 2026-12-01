@@ -19,6 +19,9 @@
   let lastDayIdx = getDayIndex(state.activeDay);
   let lastDir = 1; // 1 = forward (right), -1 = backward (left)
   let sailTimer = null;
+  let usjActiveStop = 0;
+  let usjActivePhase = 'all';
+  let usjShowAltInfo = false;
 
   // Maple leaf canvas animation state
   let leafImg = new Image();
@@ -373,6 +376,7 @@
     }
 
     const animClass = animateTransition ? (lastDir < 0 ? 'day-content-stage enter-left' : 'day-content-stage') : '';
+    const usjMapHtml = day.usjMap ? renderUsjMapCard(day.usjMap) : '';
 
     mount.innerHTML = `
       <div class="view-pad ${animClass}">
@@ -383,12 +387,109 @@
           ${day.coverPhoto ? `<div class="hero-cover-frame" data-single-photo="${esc(day.coverPhoto)}" data-single-cap="${esc(day.dayNum + ' ' + day.area)}"><img src="${esc(day.coverPhoto)}" alt="${esc(day.area)}" /></div>` : ''}
           <p class="day-summary">${esc(day.summary)}</p>
         </section>
+        ${usjMapHtml}
         <ul class="timeline">${itemsHtml}</ul>
         ${flexHtml}
       </div>
     `;
 
     bindDayContentEvents();
+  }
+
+  function renderUsjMapCard(mapData) {
+    const stops = mapData.stops;
+    const cur = stops[usjActiveStop] || stops[0];
+
+    const phaseBtns = mapData.phases.map((p) => `
+      <button type="button" class="usj-phase-btn ${usjActivePhase === p.id ? 'is-active' : ''}" data-usj-phase="${p.id}">
+        ${esc(p.label)}
+      </button>
+    `).join('');
+
+    const pathLines = stops.map((s, idx) => {
+      if (!s.pathFromPrev) return '';
+      const phaseMatch = usjActivePhase === 'all' || s.phase === usjActivePhase;
+      const isReached = idx <= usjActiveStop && !usjShowAltInfo;
+      if (isReached && phaseMatch) {
+        return `<polyline class="usj-path-active-bg" points="${s.pathFromPrev}" /><polyline class="usj-path-active" points="${s.pathFromPrev}" />`;
+      }
+      if (!phaseMatch) return '';
+      return `<polyline class="usj-path-base" points="${s.pathFromPrev}" /><polyline class="usj-path-ink" points="${s.pathFromPrev}" />`;
+    }).join('');
+
+    const pinsHtml = stops.map((s, idx) => {
+      const isAct = idx === usjActiveStop && !usjShowAltInfo;
+      const isVisited = idx < usjActiveStop && !usjShowAltInfo;
+      const isDim = usjActivePhase !== 'all' && s.phase !== usjActivePhase;
+      const labelPosStyle = s.x > 74 ? 'left:auto; right:-6px; transform:none;' : (s.x < 24 ? 'left:-6px; transform:none;' : '');
+      return `
+        <button type="button"
+          class="usj-pin ${isAct ? 'is-active' : ''} ${isVisited ? 'is-visited' : ''} ${isDim ? 'is-dim' : ''}"
+          style="left:${s.x}%; top:${s.y}%;"
+          data-usj-stop="${idx}"
+          aria-label="關卡 ${s.code} ${esc(s.name)}">
+          ${s.code}
+          ${isAct ? `<span class="usj-pin-label" style="${labelPosStyle}">${esc(s.name.split('（')[0].split('：')[0])}</span>` : ''}
+        </button>
+      `;
+    }).join('');
+
+    const alt = mapData.altSpot;
+    const altPin = alt ? `
+      <button type="button"
+        class="usj-pin-alt"
+        style="left:${alt.x}%; top:${alt.y}%; ${usjShowAltInfo ? 'background:#C82E1E; border-color:#FFE46B; transform:translate(-50%,-50%) scale(1.2); z-index:6;' : ''}"
+        data-usj-alt="1"
+        aria-label="${esc(alt.label)}">
+        B
+        ${usjShowAltInfo ? `<span class="usj-pin-label" style="left:-6px; transform:none;">加州糖果換手環點</span>` : ''}
+      </button>
+    ` : '';
+
+    const panelContent = usjShowAltInfo
+      ? `
+        <div class="usj-stage-meta">
+          <span class="usj-stage-code">備選兌換點 B</span>
+          <span class="tag tag--accent">好萊塢主街・開園即營業</span>
+        </div>
+        <h4 class="usj-stage-name">加州糖果餅乾店（California Confectionery）</h4>
+        <p class="usj-stage-action">若 KKday 能量手環兌換券限定「園區外」兌換，請於此店（入園右前方）換領。建議早鳥先衝任天堂免排隊，待 12:15 吃完奇諾比奧出區後再順路回來 2 分鐘秒換；若開園當下經過完全無人排隊，也可順手 30 秒速換帶進任天堂。</p>
+      `
+      : `
+        <div class="usj-stage-meta">
+          <span class="usj-stage-code">STAGE ${esc(cur.code)} / 07</span>
+          <span>${esc(cur.time)}</span>
+          <span class="tag tag--accent">${esc(cur.tag)}</span>
+        </div>
+        <h4 class="usj-stage-name">${esc(cur.name)}</h4>
+        <p class="usj-stage-action">${esc(cur.action)}</p>
+      `;
+
+    return `
+      <section class="usj-map-card" id="usj-map-card" aria-label="USJ 任天堂風格互動路線地圖">
+        <div class="usj-map-head">
+          <div class="usj-map-title-row">
+            <h3 class="usj-map-title">USJ 任天堂像素互動攻略地圖</h3>
+            <span class="usj-map-badge">點擊編號查看步驟</span>
+          </div>
+          <div class="usj-phase-bar">${phaseBtns}</div>
+        </div>
+        <div class="usj-map-stage">
+          <img class="usj-map-bg" src="./${esc(mapData.image)}" alt="USJ 任天堂 16-bit 像素風格路線地圖" />
+          <svg class="usj-path-svg" viewBox="0 0 100 100" preserveAspectRatio="none">${pathLines}</svg>
+          ${pinsHtml}
+          ${altPin}
+        </div>
+        <div class="usj-stage-panel">
+          ${panelContent}
+          <div class="usj-stage-controls">
+            <button type="button" class="btn" data-usj-step="-1" ${!usjShowAltInfo && usjActiveStop === 0 ? 'disabled style="opacity:0.45;"' : ''}>上一站</button>
+            <button type="button" class="btn btn--primary" data-usj-step="1">${!usjShowAltInfo && usjActiveStop === stops.length - 1 ? '回到起點 01' : '下一站'}</button>
+            <button type="button" class="btn btn-zoom" data-single-photo="./${esc(mapData.image)}" data-single-cap="USJ 任天堂像素風格全區地圖">${iconSvg('photo')}<span>大圖</span></button>
+          </div>
+        </div>
+      </section>
+    `;
   }
 
   function switchDay(newDayId) {
@@ -647,6 +748,7 @@
     });
 
     mount.querySelectorAll('[data-single-photo]').forEach((el) => {
+      if (el.closest('#usj-map-card')) return;
       el.addEventListener('click', () => openSinglePhoto(el.dataset.singlePhoto, el.dataset.singleCap));
     });
 
@@ -659,6 +761,72 @@
         showToast(state.flexPinned[id] ? '已標記為今日優先備案' : '已取消標記');
       });
     });
+
+    // USJ Interactive Map Controls (scoped to card only to avoid duplicate bindings)
+    bindUsjMapEvents(mount.querySelector('#usj-map-card'));
+  }
+
+  function bindUsjMapEvents(cardEl) {
+    if (!cardEl) return;
+
+    cardEl.querySelectorAll('[data-usj-stop]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        usjShowAltInfo = false;
+        usjActiveStop = Number(btn.dataset.usjStop);
+        updateUsjMapOnly();
+      });
+    });
+
+    const altBtn = cardEl.querySelector('[data-usj-alt]');
+    if (altBtn) {
+      altBtn.addEventListener('click', () => {
+        usjShowAltInfo = !usjShowAltInfo;
+        updateUsjMapOnly();
+      });
+    }
+
+    cardEl.querySelectorAll('[data-usj-phase]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        usjShowAltInfo = false;
+        usjActivePhase = btn.dataset.usjPhase;
+        const day = DATA.days.find((d) => d.id === state.activeDay);
+        if (day && day.usjMap && usjActivePhase !== 'all') {
+          const firstIdx = day.usjMap.stops.findIndex((s) => s.phase === usjActivePhase);
+          if (firstIdx >= 0) usjActiveStop = firstIdx;
+        }
+        updateUsjMapOnly();
+      });
+    });
+
+    cardEl.querySelectorAll('[data-usj-step]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const day = DATA.days.find((d) => d.id === state.activeDay);
+        if (!day || !day.usjMap) return;
+        const delta = Number(btn.dataset.usjStep);
+        if (usjShowAltInfo) {
+          usjShowAltInfo = false;
+        } else {
+          const total = day.usjMap.stops.length;
+          usjActiveStop = (usjActiveStop + delta + total) % total;
+        }
+        updateUsjMapOnly();
+      });
+    });
+
+    cardEl.querySelectorAll('[data-single-photo]').forEach((el) => {
+      el.addEventListener('click', () => openSinglePhoto(el.dataset.singlePhoto, el.dataset.singleCap));
+    });
+  }
+
+  function updateUsjMapOnly() {
+    const day = DATA.days.find((d) => d.id === state.activeDay);
+    const oldCard = document.getElementById('usj-map-card');
+    if (!day || !day.usjMap || !oldCard) return;
+    const temp = document.createElement('div');
+    temp.innerHTML = renderUsjMapCard(day.usjMap).trim();
+    const newCard = temp.firstElementChild;
+    oldCard.replaceWith(newCard);
+    bindUsjMapEvents(newCard);
   }
 
   function bindGlobalViewEvents() {
@@ -791,7 +959,7 @@
   appRootEl.addEventListener('touchstart', (e) => {
     if (state.activeTab !== 'itinerary') return;
     if (e.touches.length !== 1) return;
-    if (e.target.closest('.day-strip') || e.target.closest('input, textarea')) return;
+    if (e.target.closest('.day-strip') || e.target.closest('.usj-map-card') || e.target.closest('input, textarea')) return;
     if (document.querySelector('.modal.is-open')) return;
     swipeStartX = e.touches[0].clientX;
     swipeStartY = e.touches[0].clientY;
@@ -822,6 +990,13 @@
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
+  }
+
+  // Optional deep-link via URL hash (#day2 etc.)
+  const hashDay = location.hash.replace('#', '');
+  if (hashDay && DATA.days.some((d) => d.id === hashDay)) {
+    state.activeTab = 'itinerary';
+    state.activeDay = hashDay;
   }
 
   renderFull();
