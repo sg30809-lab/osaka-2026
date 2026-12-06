@@ -1,5 +1,5 @@
 (function () {
-  const STORAGE_KEY = 'kansai_2026_guide_state_v2';
+  const STORAGE_KEY = 'kansai_2026_guide_state_v3';
   const DATA = window.TRIP_DATA;
   const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -9,25 +9,25 @@
     openItems: {},
     joyUsed: {},
     checklistDone: {},
-    flexPinned: { flex_dojimahama: true },
+    flexPinned: {},
     mealOverrides: {}
   };
 
   let state = loadState();
   let galleryList = [];
   let galleryIndex = 0;
-  let lastDayIdx = getDayIndex(state.activeDay);
   let lastDir = 1; // 1 = forward (right), -1 = backward (left)
-  let sailTimer = null;
+  let runTimer = null;
+
+  // USJ Interactive Map state (default to real official map)
+  let usjMapMode = 'official';
   let usjActiveStop = 0;
   let usjActivePhase = 'all';
   let usjShowAltInfo = false;
 
-  // Maple leaf canvas animation state
-  let leafImg = new Image();
-  leafImg.src = './assets/art/maple_leaf.png';
-  let leaves = [];
-  let leafAnimId = null;
+  // Snowflakes canvas animation state
+  let flakes = [];
+  let snowAnimId = null;
 
   function getDayIndex(dayId) {
     const idx = DATA.days.findIndex((d) => d.id === dayId);
@@ -45,7 +45,7 @@
         openItems: parsed.openItems || {},
         joyUsed: parsed.joyUsed || {},
         checklistDone: parsed.checklistDone || {},
-        flexPinned: parsed.flexPinned || { flex_dojimahama: true },
+        flexPinned: parsed.flexPinned || {},
         mealOverrides: parsed.mealOverrides || {}
       };
     } catch {
@@ -127,28 +127,26 @@
     document.body.removeChild(ta);
   }
 
-  /* ---- Autumn River Stage & Maple Leaves Engine ---- */
-  function initRiverStage(idx, animateSail) {
-    const stage = document.getElementById('river-stage');
+  /* ---- Winter Snow Nagano Santa Bear Running Engine ---- */
+  function initSnowStage(idx, animateRun) {
+    const stage = document.getElementById('snow-stage');
     if (!stage) return;
 
     const total = DATA.days.length - 1;
     const ratio = total > 0 ? idx / total : 0;
-    const bg = document.getElementById('river-bg');
-    const boat = document.getElementById('boat-wrap');
+    const bg = document.getElementById('snow-bg');
+    const bear = document.getElementById('bear-wrap');
 
-    // Parallax scroll of 220% wide sumi-e river background: 0% to -48%
     if (bg) {
       bg.style.transform = `translate3d(${(-ratio * 48).toFixed(2)}%, 0, 0)`;
     }
-    // Boat glides cleanly from 4% to 74% across the river
-    if (boat) {
-      boat.classList.toggle('is-reverse', lastDir < 0);
-      boat.style.left = `${(4 + ratio * 70).toFixed(1)}%`;
-      if (animateSail && !REDUCED_MOTION) {
-        boat.classList.add('is-sailing');
-        clearTimeout(sailTimer);
-        sailTimer = setTimeout(() => boat.classList.remove('is-sailing'), 860);
+    if (bear) {
+      bear.classList.toggle('is-reverse', lastDir < 0);
+      bear.style.left = `${(4 + ratio * 76).toFixed(1)}%`;
+      if (animateRun && !REDUCED_MOTION) {
+        bear.classList.add('is-running');
+        clearTimeout(runTimer);
+        runTimer = setTimeout(() => bear.classList.remove('is-running'), 890);
       }
     }
 
@@ -157,12 +155,12 @@
     });
 
     if (!REDUCED_MOTION) {
-      startMapleCanvas(animateSail ? 10 : 3);
+      startSnowCanvas(animateRun ? 18 : 10);
     }
   }
 
-  function startMapleCanvas(burstCount) {
-    const canvas = document.getElementById('maple-canvas');
+  function startSnowCanvas(burstCount) {
+    const canvas = document.getElementById('snow-canvas');
     if (!canvas) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const rect = canvas.getBoundingClientRect();
@@ -174,64 +172,58 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     for (let i = 0; i < burstCount; i++) {
-      leaves.push({
+      flakes.push({
         x: Math.random() * rect.width,
-        y: -10 - Math.random() * 28,
-        vx: (lastDir < 0 ? 0.55 : -0.65) + (Math.random() - 0.5) * 0.5,
-        vy: 0.45 + Math.random() * 0.55,
-        size: 11 + Math.random() * 9,
-        rot: Math.random() * Math.PI * 2,
-        vrot: (Math.random() - 0.5) * 0.04,
-        sway: Math.random() * Math.PI * 2,
-        alpha: 0.72 + Math.random() * 0.25
+        y: Math.random() * (burstCount > 12 ? 32 : rect.height) - 10,
+        vx: (lastDir < 0 ? 0.45 : -0.45) + (Math.random() - 0.5) * 0.4,
+        vy: 0.45 + Math.random() * 0.75,
+        r: 1.5 + Math.random() * 2.4,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.55 + Math.random() * 0.4
       });
     }
-    if (leaves.length > 26) leaves = leaves.slice(-26);
+    if (flakes.length > 48) flakes = flakes.slice(-48);
 
-    if (leafAnimId) cancelAnimationFrame(leafAnimId);
+    if (snowAnimId) cancelAnimationFrame(snowAnimId);
     function tick() {
-      const c = document.getElementById('maple-canvas');
+      const c = document.getElementById('snow-canvas');
       if (!c) {
-        leafAnimId = null;
+        snowAnimId = null;
         return;
       }
       ctx.clearRect(0, 0, rect.width, rect.height);
-      for (let i = leaves.length - 1; i >= 0; i--) {
-        const l = leaves[i];
-        l.sway += 0.04;
-        l.x += l.vx + Math.sin(l.sway) * 0.32;
-        l.y += l.vy;
-        l.rot += l.vrot;
-        if (l.y > rect.height + 16 || l.x < -24 || l.x > rect.width + 24) {
-          leaves.splice(i, 1);
+      for (let i = flakes.length - 1; i >= 0; i--) {
+        const f = flakes[i];
+        f.phase += 0.035;
+        f.x += f.vx + Math.sin(f.phase) * 0.25;
+        f.y += f.vy;
+        if (f.y > rect.height + 6 || f.x < -10 || f.x > rect.width + 10) {
+          flakes.splice(i, 1);
           continue;
         }
-        ctx.save();
-        ctx.globalAlpha = l.alpha * Math.max(0, 1 - (l.y / (rect.height + 10)) * 0.6);
-        ctx.translate(l.x, l.y);
-        ctx.rotate(l.rot);
-        if (leafImg.complete && leafImg.naturalWidth > 0) {
-          ctx.drawImage(leafImg, -l.size / 2, -l.size / 2, l.size, l.size);
-        }
-        ctx.restore();
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${(f.alpha * 0.92).toFixed(2)})`;
+        ctx.fill();
+        ctx.strokeStyle = `rgba(145, 165, 185, ${(f.alpha * 0.35).toFixed(2)})`;
+        ctx.lineWidth = 0.6;
+        ctx.stroke();
       }
-      // Gentle occasional ambient autumn leaf
-      if (leaves.length < 2 && Math.random() < 0.015) {
-        leaves.push({
+      // Continuous soft winter snow
+      if (flakes.length < 18 && Math.random() < 0.14) {
+        flakes.push({
           x: Math.random() * rect.width,
-          y: -12,
-          vx: -0.35 + (Math.random() - 0.5) * 0.3,
-          vy: 0.32 + Math.random() * 0.28,
-          size: 10 + Math.random() * 7,
-          rot: Math.random() * Math.PI * 2,
-          vrot: (Math.random() - 0.5) * 0.025,
-          sway: Math.random() * Math.PI * 2,
-          alpha: 0.65
+          y: -6,
+          vx: -0.2 + (Math.random() - 0.5) * 0.3,
+          vy: 0.35 + Math.random() * 0.45,
+          r: 1.4 + Math.random() * 2.2,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.5 + Math.random() * 0.4
         });
       }
-      leafAnimId = requestAnimationFrame(tick);
+      snowAnimId = requestAnimationFrame(tick);
     }
-    leafAnimId = requestAnimationFrame(tick);
+    snowAnimId = requestAnimationFrame(tick);
   }
 
   function renderFull() {
@@ -243,11 +235,11 @@
     if (state.activeTab === 'itinerary') {
       root.innerHTML = buildItineraryShell();
       renderDayContent(false);
-      initRiverStage(getDayIndex(state.activeDay), false);
+      initSnowStage(getDayIndex(state.activeDay), false);
     } else {
-      if (leafAnimId) {
-        cancelAnimationFrame(leafAnimId);
-        leafAnimId = null;
+      if (snowAnimId) {
+        cancelAnimationFrame(snowAnimId);
+        snowAnimId = null;
       }
       if (state.activeTab === 'passes') {
         root.innerHTML = renderPasses();
@@ -268,7 +260,7 @@
       </button>
     `).join('');
 
-    const stopsHtml = DATA.days.map((d, i) => `
+    const stopsHtml = DATA.days.map((d) => `
       <span class="river-stop-dot ${d.id === state.activeDay ? 'is-current' : ''}">${esc(d.riverStop)}</span>
     `).join('');
 
@@ -276,14 +268,14 @@
       <div class="day-strip" role="tablist" aria-label="選擇旅遊日期">
         <div class="day-strip-inner">${stripHtml}</div>
       </div>
-      <div class="river-stage" id="river-stage" aria-hidden="true">
-        <div class="river-bg" id="river-bg"></div>
-        <div class="river-waterline"></div>
-        <div class="boat-wrap" id="boat-wrap">
-          <div class="boat-wake"></div>
-          <img class="boat-hull" src="./assets/art/boat.png" alt="" />
+      <div class="snow-stage" id="snow-stage" aria-hidden="true">
+        <div class="snow-bg" id="snow-bg"></div>
+        <div class="snow-track"></div>
+        <div class="bear-wrap" id="bear-wrap">
+          <div class="bear-shadow"></div>
+          <div class="bear-sprite"></div>
         </div>
-        <canvas class="maple-canvas" id="maple-canvas"></canvas>
+        <canvas class="snow-canvas" id="snow-canvas"></canvas>
         <div class="river-stops">${stopsHtml}</div>
       </div>
       <div id="day-content-mount"></div>
@@ -299,7 +291,7 @@
       const item = getResolvedItem(rawItem);
       const isOpen = !!state.openItems[item.id];
       const tagsHtml = (item.tags || []).map((t) => {
-        const isAccent = ['已訂位', '已預約', '已購票', '快速通關', '關鍵動線', '周遊券 1/3', '周遊券 2/3', '周遊券 3/3', '現金', '無現金新制', '關鍵轉乘'].includes(t);
+        const isAccent = ['已訂位', '已預約', '已購票', '快速通關', '關鍵動線', '關鍵換票', '建議改訂', '周遊券 1/3', '周遊券 2/3', '周遊券 3/3', '現金', '無現金新制', '關鍵轉乘', '限定光雕', '17:00 關門'].includes(t);
         return `<span class="tag ${isAccent ? 'tag--accent' : ''}">${esc(t)}</span>`;
       }).join('');
 
@@ -368,8 +360,8 @@
 
       flexHtml = `
         <section class="flex-section">
-          <h3 class="section-heading">當日滾動式彈性備案</h3>
-          <p class="section-sub">以下三處皆順路且免費入場，當日可依體力與時間自由開關，不影響主線行程。</p>
+          <h3 class="section-heading">當日機動彈性備案</h3>
+          <p class="section-sub">順路且免費入場，當日可依體力與時間自由開關，不影響主線行程。</p>
           ${cards}
         </section>
       `;
@@ -397,6 +389,7 @@
   }
 
   function renderUsjMapCard(mapData) {
+    const modeCfg = mapData.modes[usjMapMode] || mapData.modes.official;
     const stops = mapData.stops;
     const cur = stops[usjActiveStop] || stops[0];
 
@@ -407,25 +400,27 @@
     `).join('');
 
     const pathLines = stops.map((s, idx) => {
-      if (!s.pathFromPrev) return '';
+      const geo = s[usjMapMode] || s.official;
+      if (!geo || !geo.pathFromPrev) return '';
       const phaseMatch = usjActivePhase === 'all' || s.phase === usjActivePhase;
       const isReached = idx <= usjActiveStop && !usjShowAltInfo;
       if (isReached && phaseMatch) {
-        return `<polyline class="usj-path-active-bg" points="${s.pathFromPrev}" /><polyline class="usj-path-active" points="${s.pathFromPrev}" />`;
+        return `<polyline class="usj-path-active-bg" points="${geo.pathFromPrev}" /><polyline class="usj-path-active" points="${geo.pathFromPrev}" />`;
       }
       if (!phaseMatch) return '';
-      return `<polyline class="usj-path-base" points="${s.pathFromPrev}" /><polyline class="usj-path-ink" points="${s.pathFromPrev}" />`;
+      return `<polyline class="usj-path-base" points="${geo.pathFromPrev}" /><polyline class="usj-path-ink" points="${geo.pathFromPrev}" />`;
     }).join('');
 
     const pinsHtml = stops.map((s, idx) => {
+      const geo = s[usjMapMode] || s.official;
       const isAct = idx === usjActiveStop && !usjShowAltInfo;
       const isVisited = idx < usjActiveStop && !usjShowAltInfo;
       const isDim = usjActivePhase !== 'all' && s.phase !== usjActivePhase;
-      const labelPosStyle = s.x > 74 ? 'left:auto; right:-6px; transform:none;' : (s.x < 24 ? 'left:-6px; transform:none;' : '');
+      const labelPosStyle = geo.x > 70 ? 'left:auto; right:-6px; transform:none;' : (geo.x < 28 ? 'left:-6px; transform:none;' : '');
       return `
         <button type="button"
           class="usj-pin ${isAct ? 'is-active' : ''} ${isVisited ? 'is-visited' : ''} ${isDim ? 'is-dim' : ''}"
-          style="left:${s.x}%; top:${s.y}%;"
+          style="left:${geo.x}%; top:${geo.y}%;"
           data-usj-stop="${idx}"
           aria-label="關卡 ${s.code} ${esc(s.name)}">
           ${s.code}
@@ -434,7 +429,7 @@
       `;
     }).join('');
 
-    const alt = mapData.altSpot;
+    const alt = modeCfg.altSpot;
     const altPin = alt ? `
       <button type="button"
         class="usj-pin-alt"
@@ -466,16 +461,19 @@
       `;
 
     return `
-      <section class="usj-map-card" id="usj-map-card" aria-label="USJ 任天堂風格互動路線地圖">
+      <section class="usj-map-card" id="usj-map-card" aria-label="USJ 互動路線地圖">
         <div class="usj-map-head">
           <div class="usj-map-title-row">
-            <h3 class="usj-map-title">USJ 任天堂像素互動攻略地圖</h3>
-            <span class="usj-map-badge">點擊編號查看步驟</span>
+            <h3 class="usj-map-title">USJ 全日互動攻略地圖</h3>
+            <div class="usj-mode-switch" role="group" aria-label="切換地圖樣式">
+              <button type="button" class="usj-mode-btn ${usjMapMode === 'official' ? 'is-active' : ''}" data-usj-mode="official">官方真實地圖</button>
+              <button type="button" class="usj-mode-btn ${usjMapMode === 'pixel' ? 'is-active' : ''}" data-usj-mode="pixel">16-bit 像素版</button>
+            </div>
           </div>
           <div class="usj-phase-bar">${phaseBtns}</div>
         </div>
-        <div class="usj-map-stage">
-          <img class="usj-map-bg" src="./${esc(mapData.image)}" alt="USJ 任天堂 16-bit 像素風格路線地圖" />
+        <div class="usj-map-stage" style="aspect-ratio:${modeCfg.aspect}; background:${usjMapMode === 'official' ? '#3F6347' : '#4AA3DF'};">
+          <img class="usj-map-bg" src="./${esc(modeCfg.image)}" alt="USJ ${esc(modeCfg.label)}" />
           <svg class="usj-path-svg" viewBox="0 0 100 100" preserveAspectRatio="none">${pathLines}</svg>
           ${pinsHtml}
           ${altPin}
@@ -485,7 +483,7 @@
           <div class="usj-stage-controls">
             <button type="button" class="btn" data-usj-step="-1" ${!usjShowAltInfo && usjActiveStop === 0 ? 'disabled style="opacity:0.45;"' : ''}>上一站</button>
             <button type="button" class="btn btn--primary" data-usj-step="1">${!usjShowAltInfo && usjActiveStop === stops.length - 1 ? '回到起點 01' : '下一站'}</button>
-            <button type="button" class="btn btn-zoom" data-single-photo="./${esc(mapData.image)}" data-single-cap="USJ 任天堂像素風格全區地圖">${iconSvg('photo')}<span>大圖</span></button>
+            <button type="button" class="btn btn-zoom" data-single-photo="./${esc(mapData.nintendoZoomImg)}" data-single-cap="超級任天堂世界 ＋ 咚奇剛國度官方特寫圖">${iconSvg('photo')}<span>任天堂區內放大圖</span></button>
           </div>
         </div>
       </section>
@@ -497,7 +495,6 @@
     const oldIdx = getDayIndex(state.activeDay);
     const newIdx = getDayIndex(newDayId);
     lastDir = newIdx >= oldIdx ? 1 : -1;
-    lastDayIdx = newIdx;
     state.activeDay = newDayId;
     saveState();
 
@@ -509,8 +506,7 @@
       }
     });
 
-    // Keep River Stage mounted so CSS transition smoothly sails the boat & scrolls mountains!
-    initRiverStage(newIdx, true);
+    initSnowStage(newIdx, true);
     renderDayContent(true);
   }
 
@@ -547,7 +543,7 @@
     }).join('');
 
     const bookingsHtml = DATA.bookings.map((b) => {
-      const isHighlight = ['需留意', '建議訂位', '建議預約', '已訂雙時段'].includes(b.status);
+      const isHighlight = ['需留意', '建議改訂', '建議訂位', '已訂雙時段'].includes(b.status);
       return `
         <div class="booking-row">
           <div class="bk-date">${esc(b.date)}</div>
@@ -634,7 +630,7 @@
         <section class="day-hero">
           <p class="kicker">DINING SCHEDULE</p>
           <h2>六日正餐清單與即時替換</h2>
-          <p class="day-summary">若旅途中臨時更換餐廳（例如 12/12 午餐路上新發現的好店），可直接點擊下方編輯，修改內容會自動儲存在手機本機並同步顯示於行程頁。</p>
+          <p class="day-summary">若旅途中臨時更換餐廳（例如 12/12 梅田午餐路上新發現的好店），可直接點擊下方編輯，修改內容會自動儲存在手機本機並同步顯示於行程頁。</p>
         </section>
         ${cardsHtml}
         <div style="margin-top:24px;">
@@ -762,12 +758,18 @@
       });
     });
 
-    // USJ Interactive Map Controls (scoped to card only to avoid duplicate bindings)
     bindUsjMapEvents(mount.querySelector('#usj-map-card'));
   }
 
   function bindUsjMapEvents(cardEl) {
     if (!cardEl) return;
+
+    cardEl.querySelectorAll('[data-usj-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        usjMapMode = btn.dataset.usjMode;
+        updateUsjMapOnly();
+      });
+    });
 
     cardEl.querySelectorAll('[data-usj-stop]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -974,7 +976,6 @@
     const dx = e.changedTouches[0].clientX - swipeStartX;
     const dy = e.changedTouches[0].clientY - swipeStartY;
     const dt = Date.now() - swipeStartTime;
-    // Require clear horizontal intent to prevent accidental triggers while scrolling vertically
     if (dt < 650 && Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.35) {
       const curIdx = getDayIndex(state.activeDay);
       if (dx < 0 && curIdx < DATA.days.length - 1) {

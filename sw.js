@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kansai-guide-2026-v4';
+const CACHE_NAME = 'kansai-guide-2026-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -7,10 +7,11 @@ const CORE_ASSETS = [
   './app.js',
   './manifest.json',
   './assets/icon.svg',
-  './assets/art/river_scroll.jpg',
-  './assets/art/boat.png',
-  './assets/art/maple_leaf.png',
+  './assets/art/winter_snow_scroll.jpg',
+  './assets/art/bear_run_sprite.png',
+  './assets/art/usj_official_map.jpg',
   './assets/art/usj_pixel_map.jpg',
+  './assets/art/usj_nintendo_zoom.jpg',
   './assets/portliner_step1.jpg',
   './assets/portliner_step2.jpg'
 ];
